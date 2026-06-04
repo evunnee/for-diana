@@ -352,6 +352,31 @@
     background: rgba(228,216,182,.62); border: 1px solid rgba(205,190,150,.4);
     box-shadow: 0 1px 2px rgba(0,0,0,.1);
   }
+
+  /* ---------- MOBILE: smaller photos, re-scattered clear of the letter ---------- */
+  @media (max-width: 640px) {
+    .note {
+      width: 84vw;
+      padding: 22px 22px 30px 40px;
+    }
+    .note .greeting { font-size: 1.85rem; }
+    .note .body { font-size: 1.42rem; max-width: 90%; }
+    .note .sig { font-size: 2.9rem; }
+    .note .date { font-size: 1.15rem; }
+    .letter-photo { width: 104px; right: 12px; bottom: 12px; }
+    .letter-photo::before { width: 46px; height: 16px; top: -9px; }
+
+    .polaroid { padding: 7px 7px 17px; }
+    /* top band — 4 across, all clear of the letter */
+    #scene .polaroid:nth-child(1) { --w: 36vw !important; --tx: -30vw !important; --ty: -33vh !important; } /* hero */
+    #scene .polaroid:nth-child(2) { --w: 24vw !important; --tx:  -9vw !important; --ty: -38vh !important; } /* cat_fridge */
+    #scene .polaroid:nth-child(7) { --w: 23vw !important; --tx:  12vw !important; --ty: -37vh !important; } /* baby_teddy */
+    #scene .polaroid:nth-child(3) { --w: 26vw !important; --tx:  31vw !important; --ty: -30vh !important; } /* cat_hold */
+    /* bottom band — 3 across */
+    #scene .polaroid:nth-child(4) { --w: 32vw !important; --tx: -26vw !important; --ty:  30vh !important; } /* sisters_kids */
+    #scene .polaroid:nth-child(6) { --w: 28vw !important; --tx:  -1vw !important; --ty:  39vh !important; } /* baby_ducks */
+    #scene .polaroid:nth-child(5) { --w: 27vw !important; --tx:  27vw !important; --ty:  34vh !important; } /* baby_swing */
+  }
 </style>
 </head>
 <body>

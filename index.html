@@ -353,6 +353,49 @@
     box-shadow: 0 1px 2px rgba(0,0,0,.1);
   }
 
+  /* ---------- CLICK-TO-ZOOM ---------- */
+  .polaroid { cursor: zoom-in; }
+  .polaroid.focused { cursor: zoom-out; transition: transform .45s cubic-bezier(.2,.72,.2,1); }
+
+  #scrim {
+    position: fixed; inset: 0; z-index: 30;
+    background: rgba(24,19,14,.66);
+    opacity: 0; visibility: hidden;
+    transition: opacity .35s ease, visibility .35s ease;
+    cursor: zoom-out;
+  }
+  #scrim.show { opacity: 1; visibility: visible; }
+  .scrim-hint {
+    position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%);
+    color: rgba(255,255,255,.85); font-size: .88rem; letter-spacing: .4px;
+    font-family: 'Schibsted Grotesk', sans-serif;
+    background: rgba(0,0,0,.28); padding: 7px 15px; border-radius: 20px;
+    white-space: nowrap; pointer-events: none;
+  }
+
+  /* ---------- DANCING CAT MASCOT ---------- */
+  .dancer {
+    position: absolute; left: 50%; bottom: 3%; width: 150px;
+    z-index: 16; pointer-events: none;
+    transform: translateX(-50%) scale(.55);
+    opacity: 0;
+    transition: opacity .6s ease, transform .75s cubic-bezier(.18,.7,.24,1.4);
+    transition-delay: .95s;
+  }
+  #scene.go .dancer { opacity: 1; transform: translateX(-50%) scale(1); }
+  .dancer-card {
+    background: #fff; padding: 8px 8px 20px;
+    box-shadow: 0 14px 28px rgba(60,48,30,.3);
+    border-radius: 2px;
+    transform-origin: bottom center;
+    animation: dance 1.15s ease-in-out infinite;
+  }
+  .dancer-card img { display: block; width: 100%; height: auto; border-radius: 1px; }
+  @keyframes dance {
+    0%,100% { transform: translateY(0) rotate(-2deg); }
+    50%     { transform: translateY(-7px) rotate(2deg); }
+  }
+
   /* ---------- MOBILE: smaller photos, re-scattered clear of the letter ---------- */
   @media (max-width: 640px) {
     .note {
@@ -376,6 +419,9 @@
     #scene .polaroid:nth-child(4) { --w: 32vw !important; --tx: -26vw !important; --ty:  30vh !important; } /* sisters_kids */
     #scene .polaroid:nth-child(6) { --w: 28vw !important; --tx:  -1vw !important; --ty:  39vh !important; } /* baby_ducks */
     #scene .polaroid:nth-child(5) { --w: 27vw !important; --tx:  27vw !important; --ty:  34vh !important; } /* baby_swing */
+
+    .dancer { width: 96px; bottom: 1.5%; }
+    .scrim-hint { font-size: .8rem; bottom: 22px; }
   }
 </style>
 </head>
@@ -449,6 +495,14 @@
         <img src="photos/us.jpg" alt="" onerror="this.closest('.letter-photo').style.display='none';" />
       </div>
     </div>
+
+    <div class="dancer">
+      <div class="dancer-card">
+        <img src="cool-fun.gif" alt="A dancing cat" onerror="this.closest('.dancer').style.display='none';" />
+      </div>
+    </div>
+
+    <div id="scrim"><span class="scrim-hint">tap anywhere to go back</span></div>
   </section>
 
 <script>
@@ -519,6 +573,38 @@
     if (e.key === 'Enter') { e.preventDefault(); checkRiddle(); }
   });
   riddleInput.focus();
+
+  /* ---------- click a polaroid to zoom it to the front, click anywhere to return ---------- */
+  const scrim = document.getElementById('scrim');
+  let focused = null;
+
+  function zoomIn(p) {
+    const w = p.offsetWidth, h = p.offsetHeight;
+    const s = Math.min((window.innerWidth * 0.86) / w, (window.innerHeight * 0.86) / h);
+    p.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+    p.style.zIndex = '50';
+    p.classList.add('focused');
+    scrim.classList.add('show');
+    focused = p;
+  }
+  function zoomOut() {
+    if (!focused) return;
+    focused.style.transform = '';   // reverts to its scattered .go position (animates back)
+    focused.style.zIndex = '';
+    focused.classList.remove('focused');
+    focused = null;
+    scrim.classList.remove('show');
+  }
+
+  document.querySelectorAll('#scene .polaroid').forEach((p) => {
+    p.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (focused === p) { zoomOut(); }
+      else { if (focused) zoomOut(); zoomIn(p); }
+    });
+  });
+  scrim.addEventListener('click', zoomOut);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') zoomOut(); });
 </script>
 </body>
 </html>

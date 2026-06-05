@@ -187,7 +187,8 @@
     opacity: 0; visibility: hidden; pointer-events: none;
   }
   #envelope-scene.unlocked { opacity: 1; visibility: visible; pointer-events: auto; }
-  #envelope-scene.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+  #envelope-scene { transition: opacity .7s ease, visibility .7s ease, transform .7s cubic-bezier(.4,0,.2,1); }
+  #envelope-scene.gone { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(1.18); }
 
   .envelope {
     position: relative;
@@ -247,9 +248,9 @@
   @keyframes arrow { 0%,100%{ transform: rotate(45deg) translate(0,0);} 50%{ transform: rotate(45deg) translate(4px,4px);} }
 
   .envelope.open { cursor: default; }
-  .envelope.open .env-flap { transform: rotateX(180deg); z-index: 1; }
+  .envelope.open .env-flap { transform: rotateX(155deg); z-index: 1; }
   .envelope.open .seal { opacity: 0; transform: translate(-50%,-50%) scale(.4); }
-  .envelope.open .env-letter { transform: translateY(-116%) scale(1.03); }
+  /* the whole envelope lifts & fades as the photos burst out (handled on #envelope-scene) */
 
   /* ---------- BURST SCENE ---------- */
   #scene { position: fixed; inset: 0; z-index: 10; }
@@ -533,7 +534,6 @@
     if (opened || !riddleSolved) return;   // can't progress without the right riddle
     opened = true;
     envelope.classList.add('open');
-    document.querySelector('.arrow').style.opacity = '0';
     setTimeout(() => scene.classList.add('go'), 450);
     setTimeout(() => envScene.classList.add('gone'), 950);
   }
